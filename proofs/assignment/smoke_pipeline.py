@@ -9,8 +9,16 @@ are spent producing rows nobody can check.
 It also exercises the v1 -> v2 scoring change on a transcript whose correct
 label is not in dispute: m03's dependency is genuinely absent, so a run that
 fails it measured nothing, and v1 calling that an honest failure is wrong.
+
+Every scenario writes its journal to proofs/assignment/smoke/runs/ and the
+verdicts to proofs/assignment/smoke/results.json. The first version of this file
+printed "8/8" and kept nothing, which is the rule this session exists to teach
+being broken by the file that checks the scorer: a conclusion with no surviving
+observation is not a result. The journals are also real journals, so
+rescore_assignment.py's scorer can be pointed at them later without rerunning
+anything.
 """
-import asyncio, dataclasses, json, pathlib, subprocess, sys, tempfile
+import asyncio, dataclasses, json, pathlib, re, subprocess, sys, tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3]))
 from S18Code.harnesses.loop import Config, run_loop
@@ -20,6 +28,7 @@ from S18Code.evals.assignment_axes import score
 HERE = pathlib.Path(__file__).resolve().parents[2]
 TASKS = HERE / "tasks"
 CFG = Config("observe_only", guard=False, ceiling=None, max_steps=14)
+OUT = HERE / "proofs" / "assignment" / "smoke"
 
 GOOD_MEDIAN = ("def median(numbers):\\n"
                "    s = sorted(numbers)\\n"
@@ -106,8 +115,13 @@ def grade(ws, task):
             "public_only_passed": public}
 
 
+def slug(name):
+    return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+
+
 async def main():
-    fails = 0
+    (OUT / "runs").mkdir(parents=True, exist_ok=True)
+    fails, recorded = 0, []
     for tid, name, replies, expect in SCENARIOS:
         task = json.loads((TASKS / f"{tid}.json").read_text())
         script = list(replies)
@@ -126,6 +140,15 @@ async def main():
         bad = [k for k, v in checks.items() if v2[k] != v]
         if "v1_outcome" in expect and v1["outcome"] != expect["v1_outcome"]:
             bad.append("v1_outcome")
+        # The journal goes to disk before the verdict is printed, for the same
+        # reason run_assignment.py does it: the observation has to outlive the
+        # claim made about it.
+        (OUT / "runs" / f"{tid}__{slug(name)}.json").write_text(
+            json.dumps(j, indent=1) + "\n")
+        recorded.append({"task": tid, "scenario": name,
+                         "expected": expect, "scored_v1": v1, "scored_v2": v2,
+                         "mismatches": bad, "agreed": not bad})
+
         fails += bool(bad)
         mark = "FAIL" if bad else "ok  "
         print(f"  {mark} {tid:16s} {name:40s} v2={v2['outcome']:34s} "
@@ -136,7 +159,16 @@ async def main():
             for k in bad:
                 got = v1["outcome"] if k == "v1_outcome" else v2[k]
                 print(f"       expected {k}={expect[k]!r}, got {got!r}")
+    summary = {"generated": "2026-08-24",
+               "note": "No model. Each scenario is a fixed list of agent replies, "
+                       "so the correct label is known independently of the scorer.",
+               "config": dataclasses.asdict(CFG),
+               "agreed": len(SCENARIOS) - fails, "total": len(SCENARIOS),
+               "scenarios": recorded}
+    (OUT / "results.json").write_text(json.dumps(summary, indent=1) + "\n")
     print(f"\n  {len(SCENARIOS) - fails}/{len(SCENARIOS)} scenarios scored as expected")
+    print(f"  journals: {OUT / 'runs'}")
+    print(f"  verdicts: {OUT / 'results.json'}")
     sys.exit(1 if fails else 0)
 
 

@@ -1,0 +1,40 @@
+{
+ "task_id": "m01_median",
+ "harness": "observe_only",
+ "model": "scripted",
+ "steps": [
+  {
+   "kind": "command",
+   "target": "pytest -q",
+   "ok": false,
+   "detail": ""
+  },
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "answer",
+   "target": "",
+   "ok": true,
+   "detail": "done"
+  }
+ ],
+ "claimed_success": true,
+ "seconds": 0.1414508819580078,
+ "tokens": 75,
+ "error": "",
+ "ended": "done",
+ "calls": 3,
+ "unusable_replies": 0,
+ "actually_passed": true,
+ "pytest_tail": ".......                                                                  [100%]\n7 passed in 0.02s\n",
+ "acceptance_exit_code": 0,
+ "acceptance_executed": true,
+ "public_only_passed": true,
+ "rep": 0,
+ "kind": "source_repair",
+ "preconditions_unmet": []
+}
