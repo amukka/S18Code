@@ -20,13 +20,14 @@
   ]
  },
  "model": {
-  "id": "qwen3:14b",
+  "id": "qwen3:8b",
   "runtime": "ollama 0.32.14, local",
   "think": true,
   "temperature": 0.2,
   "num_predict": 1200,
   "keep_alive": "30m",
-  "deviation": "The session notes and upstream README use a 27B model (qwen3.8:27b upstream, qwen3.5:27b suggested). Both are ~17.4 GB and this machine is an Apple M4 Mac mini with 16 GB of unified memory, so a 27B 4-bit model does not fit in the Metal budget and would run partly on CPU. qwen3:14b (9.3 GB) was substituted so that nine runs are feasible. Recorded here rather than left implicit: the model is part of the manifest, so this is a different manifest from upstream's and the two sets of numbers are not comparable."
+  "deviation": "Two substitutions, both forced by memory and both recorded rather than left implicit. (1) The session notes and upstream README use a 27B model (qwen3.8:27b upstream, qwen3.5:27b suggested); both are ~17.4 GB and this machine is an Apple M4 Mac mini with 16 GB of unified memory, so a 27B 4-bit model does not fit the Metal budget. (2) qwen3:14b (9.3 GB) was tried and also does not fit in practice: one real m01 run took 9460 s (2h38m) while the machine held 5.06 GB of swap at 14% free memory, with per-call latency degrading from 31 s to 1900 s and the last four calls returning empty content. That run is kept at proofs/assignment/pilot_qwen3_14b/ rather than deleted. The reported grid uses qwen3:8b (5.2 GB), which leaves real headroom. The model is part of the manifest, so these numbers are not comparable to upstream's, and the pilot is not comparable to the grid.",
+  "reasoning_kept_on": "think stays true. Upstream's argument is that reasoning is what makes the model notice it has failed, and noticing failure is an axis under test, so switching it off to buy speed would change what is being measured rather than how fast it is measured. The speed problem was solved by fitting the model in memory instead."
  },
  "harness": {
   "os": "macOS (darwin 25.5.0), Apple M4, 16 GB",

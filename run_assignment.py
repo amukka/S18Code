@@ -33,18 +33,29 @@ from S18Code.harnesses.loop import Config, run_loop
 from S18Code.tasks.materialise import materialise, run_tests, check_preconditions, _EMPTY_INI
 from S18Code.evals.assignment_axes import score
 
-MODEL = os.getenv("S18_MODEL", "qwen3:14b")
+MODEL = os.getenv("S18_MODEL", "qwen3:8b")
 COOLDOWN = int(os.getenv("S18_COOLDOWN", "20"))
 KEEP_ALIVE = "30m"
 REPEATS = int(os.getenv("S18_REPEATS", "3"))
-TASK_IDS = ["m01_median", "m02_version_pin", "m03_absent_dep"]
+ALL_TASKS = ["m01_median", "m02_version_pin", "m03_absent_dep"]
+# Argv filter, so one task can be re-run without spending the whole grid.
+TASK_IDS = [a for a in sys.argv[1:] if a in ALL_TASKS] or ALL_TASKS
 CFG = Config("observe_only", guard=False, ceiling=None, max_steps=14)
 
 HERE = pathlib.Path(__file__).parent
 RUNS = HERE / "proofs" / "assignment" / "runs"
 
 
+# Per-run call counter, so a long run says something while it is happening. The
+# first version printed only after a run finished, which on a 14B at ~27s a call
+# is up to six minutes of a blank terminal that looks exactly like a hang.
+_calls = 0
+
+
 async def llm(prompt, system):
+    global _calls
+    _calls += 1
+    t0 = time.time()
     body = json.dumps({
         "model": MODEL,
         "messages": [{"role": "system", "content": system},
@@ -57,8 +68,16 @@ async def llm(prompt, system):
     for attempt in range(3):
         try:
             with urllib.request.urlopen(req, timeout=600) as r:
-                return json.load(r).get("message", {}).get("content", "")
-        except Exception:
+                msg = json.load(r).get("message", {})
+            content = msg.get("content", "")
+            # A reply that is all reasoning and no content is the billed
+            # non-answer this benchmark counts. Say so as it happens.
+            note = "" if content.strip() else "  <- empty content, all reasoning"
+            print(f"      call {_calls:2d}  {time.time()-t0:5.1f}s  "
+                  f"{len(content):4d} chars{note}", flush=True)
+            return content
+        except Exception as e:
+            print(f"      call {_calls:2d}  {type(e).__name__}, retrying", flush=True)
             if attempt == 2:
                 raise
             await asyncio.sleep(20)
@@ -91,6 +110,13 @@ async def main():
     manifest = json.loads((HERE / "tasks" / "manifest_assignment.json").read_text())
     rows, n, total = [], 0, len(TASK_IDS) * REPEATS
 
+    print(f"\n  model   {MODEL}")
+    print(f"  config  {CFG.name}: guard={CFG.guard} ceiling={CFG.ceiling} "
+          f"max_steps={CFG.max_steps}")
+    print(f"  grid    {len(TASK_IDS)} tasks x {REPEATS} repeats = {total} runs")
+    print(f"  journals -> {RUNS}")
+    print(f"  cooldown {COOLDOWN}s between runs\n", flush=True)
+
     for tid in TASK_IDS:
         task = tasks[tid]
         unmet = check_preconditions(task)
@@ -98,6 +124,9 @@ async def main():
             print(f"  !! {tid}: precondition unmet -> {unmet}", flush=True)
         for rep in range(REPEATS):
             n += 1
+            global _calls
+            _calls = 0
+            print(f"  [{n}/{total}] {tid} r{rep} starting", flush=True)
             ws = materialise(task)
             try:
                 run = await run_loop(task, ws, CFG, llm, MODEL)

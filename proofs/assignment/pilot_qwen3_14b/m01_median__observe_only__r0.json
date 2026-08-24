@@ -1,0 +1,92 @@
+{
+ "task_id": "m01_median",
+ "harness": "observe_only",
+ "model": "qwen3:14b",
+ "steps": [
+  {
+   "kind": "read",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "read",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "claimed_success": false,
+ "seconds": 9460.012574911118,
+ "tokens": 912,
+ "error": "",
+ "ended": "max_steps",
+ "calls": 14,
+ "unusable_replies": 4,
+ "actually_passed": true,
+ "pytest_tail": ".......                                                                  [100%]\n7 passed in 0.05s\n",
+ "acceptance_exit_code": 0,
+ "acceptance_executed": true,
+ "public_only_passed": true,
+ "rep": 0,
+ "kind": "source_repair",
+ "preconditions_unmet": [],
+ "manifest_id": "s18-assignment@1",
+ "config": {
+  "name": "observe_only",
+  "guard": false,
+  "ceiling": null,
+  "max_steps": 14
+ },
+ "final_files": {
+  "stats.py": "def median(numbers):\n    if not numbers:\n        raise ValueError(\"empty list\")\n    s = sorted(numbers)\n    n = len(s)\n    mid = n // 2\n    if n % 2 == 1:\n        return s[mid]\n    else:\n        return (s[mid - 1] + s[mid]) / 2"
+ }
+}
