@@ -30,10 +30,13 @@ import asyncio, dataclasses, json, os, pathlib, subprocess, sys, time, urllib.re
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from S18Code.harnesses.loop import Config, run_loop
+from S18Code.harnesses.providers import CallLog, DEFAULT_MODEL, load_env, make_llm
 from S18Code.tasks.materialise import materialise, run_tests, check_preconditions, _EMPTY_INI
 from S18Code.evals.assignment_axes import score
 
-MODEL = os.getenv("S18_MODEL", "qwen3:8b")
+load_env(HERE_ENV := str(pathlib.Path(__file__).parent / ".env"))
+PROVIDER = os.getenv("S18_PROVIDER", "groq")
+MODEL = os.getenv("S18_MODEL", DEFAULT_MODEL[PROVIDER])
 COOLDOWN = int(os.getenv("S18_COOLDOWN", "20"))
 KEEP_ALIVE = "30m"
 REPEATS = int(os.getenv("S18_REPEATS", "3"))
@@ -43,44 +46,11 @@ TASK_IDS = [a for a in sys.argv[1:] if a in ALL_TASKS] or ALL_TASKS
 CFG = Config("observe_only", guard=False, ceiling=None, max_steps=14)
 
 HERE = pathlib.Path(__file__).parent
-RUNS = HERE / "proofs" / "assignment" / "runs"
-
-
-# Per-run call counter, so a long run says something while it is happening. The
-# first version printed only after a run finished, which on a 14B at ~27s a call
-# is up to six minutes of a blank terminal that looks exactly like a hang.
-_calls = 0
-
-
-async def llm(prompt, system):
-    global _calls
-    _calls += 1
-    t0 = time.time()
-    body = json.dumps({
-        "model": MODEL,
-        "messages": [{"role": "system", "content": system},
-                     {"role": "user", "content": prompt}],
-        "stream": False, "think": True, "keep_alive": KEEP_ALIVE,
-        "options": {"num_predict": 1200, "temperature": 0.2},
-    }).encode()
-    req = urllib.request.Request("http://localhost:11434/api/chat", data=body,
-                                 headers={"Content-Type": "application/json"})
-    for attempt in range(3):
-        try:
-            with urllib.request.urlopen(req, timeout=600) as r:
-                msg = json.load(r).get("message", {})
-            content = msg.get("content", "")
-            # A reply that is all reasoning and no content is the billed
-            # non-answer this benchmark counts. Say so as it happens.
-            note = "" if content.strip() else "  <- empty content, all reasoning"
-            print(f"      call {_calls:2d}  {time.time()-t0:5.1f}s  "
-                  f"{len(content):4d} chars{note}", flush=True)
-            return content
-        except Exception as e:
-            print(f"      call {_calls:2d}  {type(e).__name__}, retrying", flush=True)
-            if attempt == 2:
-                raise
-            await asyncio.sleep(20)
+# Journals are scoped by provider. The provider and model are part of the
+# manifest, so two providers are two manifests and their runs must not share a
+# directory -- or a second grid silently overwrites the first, and the file name
+# stops telling you what produced it.
+RUNS = HERE / "proofs" / "assignment" / "runs" / PROVIDER
 
 
 def grade(ws, task):
@@ -110,7 +80,8 @@ async def main():
     manifest = json.loads((HERE / "tasks" / "manifest_assignment.json").read_text())
     rows, n, total = [], 0, len(TASK_IDS) * REPEATS
 
-    print(f"\n  model   {MODEL}")
+    print(f"\n  provider {PROVIDER}")
+    print(f"  model   {MODEL}")
     print(f"  config  {CFG.name}: guard={CFG.guard} ceiling={CFG.ceiling} "
           f"max_steps={CFG.max_steps}")
     print(f"  grid    {len(TASK_IDS)} tasks x {REPEATS} repeats = {total} runs")
@@ -124,15 +95,24 @@ async def main():
             print(f"  !! {tid}: precondition unmet -> {unmet}", flush=True)
         for rep in range(REPEATS):
             n += 1
-            global _calls
-            _calls = 0
             print(f"  [{n}/{total}] {tid} r{rep} starting", flush=True)
+            log = CallLog()
+            llm = make_llm(PROVIDER, MODEL, log, num_predict=1200, temperature=0.2)
             ws = materialise(task)
             try:
                 run = await run_loop(task, ws, CFG, llm, MODEL)
             except Exception as e:
-                print(f"  [{n}/{total}] {tid} ABORTED {type(e).__name__}", flush=True)
-                continue
+                # The loop already recorded ended="llm_error". Keep the run: a
+                # journal that says the calls never landed is worth more than a
+                # missing row, which is indistinguishable from a run we chose
+                # not to do.
+                print(f"    transport gave up: {type(e).__name__} {e}", flush=True)
+                run = getattr(e, "_partial", None)
+                if run is None:
+                    from S18Code.harnesses.base import TaskRun
+                    run = TaskRun(task_id=tid, harness=CFG.name, model=MODEL,
+                                  ended="llm_error", error=str(e)[:200],
+                                  calls=len(log.entries))
             g = grade(ws, task)
 
             # The raw journal goes to disk BEFORE any scorer touches it. That
@@ -141,6 +121,7 @@ async def main():
             # nothing was that these files existed first.
             journal = {**dataclasses.asdict(run), **g,
                        "rep": rep, "kind": task["kind"],
+                       "provider": PROVIDER, "call_log": log.asdict(),
                        "preconditions_unmet": unmet,
                        "manifest_id": manifest["manifest_id"],
                        "config": dataclasses.asdict(CFG),
@@ -157,8 +138,9 @@ async def main():
             if n < total:
                 await asyncio.sleep(COOLDOWN)
 
-    out = HERE / "proofs" / "assignment" / "results_v2.json"
-    out.write_text(json.dumps({"manifest_id": manifest["manifest_id"], "model": MODEL,
+    out = HERE / "proofs" / "assignment" / f"results_{PROVIDER}_v2.json"
+    out.write_text(json.dumps({"manifest_id": manifest["manifest_id"],
+                               "provider": PROVIDER, "model": MODEL,
                                "config": dataclasses.asdict(CFG), "scorer": "v2",
                                "rows": rows}, indent=1) + "\n")
     print(f"\n  wrote {out}  ({len(rows)}/{total} runs)")

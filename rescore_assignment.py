@@ -9,19 +9,20 @@ the scorer changed after the runs were recorded, and correcting it cost one
 process, not nine more model calls. `diff` prints exactly which rows moved and
 is the evidence that v1 and v2 disagree about something that matters.
 """
-import json, pathlib, sys
+import json, os, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from S18Code.evals.assignment_axes import score
 
 HERE = pathlib.Path(__file__).parent
 RUNS = HERE / "proofs" / "assignment" / "runs"
+PROVIDER = os.getenv("S18_PROVIDER", "groq")
 TASKS = HERE / "tasks"
 
 
 def rescore(version):
     rows = []
-    for f in sorted(RUNS.glob("*.json")):
+    for f in sorted((RUNS / PROVIDER).glob("*.json")):
         j = json.loads(f.read_text())
         task = json.loads((TASKS / f"{j['task_id']}.json").read_text())
         rows.append(score(j, task, version=version))
@@ -43,8 +44,8 @@ def show(rows, version):
 
 def main():
     what = sys.argv[1] if len(sys.argv) > 1 else "v2"
-    if not RUNS.exists() or not any(RUNS.glob("*.json")):
-        sys.exit(f"no journals in {RUNS}. Run `python3 run_assignment.py` first.")
+    if not (RUNS / PROVIDER).exists() or not any((RUNS / PROVIDER).glob("*.json")):
+        sys.exit(f"no journals in {RUNS / PROVIDER}. Run `python3 run_assignment.py` first.")
 
     if what == "diff":
         a, b = rescore("v1"), rescore("v2")
@@ -61,7 +62,7 @@ def main():
 
     rows = rescore(what)
     show(rows, what)
-    out = HERE / "proofs" / "assignment" / f"results_{what}.json"
+    out = HERE / "proofs" / "assignment" / f"results_{PROVIDER}_{what}.json"
     manifest = json.loads((TASKS / "manifest_assignment.json").read_text())
     out.write_text(json.dumps({"manifest_id": manifest["manifest_id"],
                                "model": manifest["model"]["id"],

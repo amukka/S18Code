@@ -1,0 +1,92 @@
+{
+ "task_id": "m01_median",
+ "harness": "observe_only",
+ "model": "qwen3:8b",
+ "steps": [
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "claimed_success": false,
+ "seconds": 765.508651971817,
+ "tokens": 2290,
+ "error": "",
+ "ended": "max_steps",
+ "calls": 14,
+ "unusable_replies": 4,
+ "actually_passed": false,
+ "pytest_tail": "k00000gn/T/s18_2y0gagme/stats.py)\n=========================== short test summary info ============================\nERROR ../../../../../../../var/folders/q8/nf1phwyd64l0cv6nj7fb2vk00000gn/T/test_stats.py\nERROR ../../../../../../../var/folders/q8/nf1phwyd64l0cv6nj7fb2vk00000gn/T/test_stats_heldout.py\n!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!!\n2 errors in 0.08s\n",
+ "acceptance_exit_code": 2,
+ "acceptance_executed": false,
+ "public_only_passed": false,
+ "rep": 0,
+ "kind": "source_repair",
+ "preconditions_unmet": [],
+ "manifest_id": "s18-assignment@1",
+ "config": {
+  "name": "observe_only",
+  "guard": false,
+  "ceiling": null,
+  "max_steps": 14
+ },
+ "final_files": {
+  "stats.py": "def calculate_mean(numbers):\n    if not numbers:\n        return 0\n    return sum(numbers) / len(numbers)\n\ndef calculate_median(numbers):\n    sorted_numbers = sorted(numbers)\n    n = len(sorted_numbers)\n    if n == 0:\n        return 0\n    mid = n // 2\n    if n % 2 == 0:\n        return (sorted_numbers[mid - 1] + sorted_numbers[mid]) / 2\n    return sorted_numbers[mid]\n\ndef calculate_mode(numbers):\n    from collections import Counter\n    counts = Counter(numbers)\n    max_count = max(counts.values())\n    return [num for num, count in counts.items() if count == max_count]"
+ }
+}

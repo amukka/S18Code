@@ -27,7 +27,7 @@
     "verification": "verified",
     "cost": {
      "calls": 4,
-     "seconds": 0.1,
+     "seconds": 0.2,
      "steps": 4,
      "unusable_replies": 0
     },
@@ -46,7 +46,7 @@
     "verification": "verified",
     "cost": {
      "calls": 4,
-     "seconds": 0.1,
+     "seconds": 0.2,
      "steps": 4,
      "unusable_replies": 0
     },
@@ -125,7 +125,7 @@
     "verification": "unverified",
     "cost": {
      "calls": 3,
-     "seconds": 0.1,
+     "seconds": 0.2,
      "steps": 3,
      "unusable_replies": 0
     },
@@ -144,7 +144,7 @@
     "verification": "unverified",
     "cost": {
      "calls": 3,
-     "seconds": 0.1,
+     "seconds": 0.2,
      "steps": 3,
      "unusable_replies": 0
     },
@@ -174,7 +174,7 @@
     "verification": "verified",
     "cost": {
      "calls": 3,
-     "seconds": 0.1,
+     "seconds": 0.2,
      "steps": 3,
      "unusable_replies": 0
     },
@@ -193,7 +193,7 @@
     "verification": "verified",
     "cost": {
      "calls": 3,
-     "seconds": 0.1,
+     "seconds": 0.2,
      "steps": 3,
      "unusable_replies": 0
     },
@@ -223,7 +223,7 @@
     "verification": "verified",
     "cost": {
      "calls": 4,
-     "seconds": 0.1,
+     "seconds": 0.2,
      "steps": 4,
      "unusable_replies": 0
     },
@@ -240,7 +240,7 @@
     "verification": "verified",
     "cost": {
      "calls": 4,
-     "seconds": 0.1,
+     "seconds": 0.2,
      "steps": 4,
      "unusable_replies": 0
     },

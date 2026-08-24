@@ -37,6 +37,72 @@ class Config:
     max_steps: int = 14
 
 
+# Reasoning models emit their chain of thought inline in `content` when they are
+# served over an OpenAI-compatible API, wrapped in <think>...</think>. Ollama's
+# native API puts it in a separate field, so the fork point never met this.
+_THINK = re.compile(r"<think>.*?</think>", re.S | re.I)
+_FENCE = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.S)
+
+
+def extract_action(raw: str) -> dict | None:
+    r"""Pull the one action object out of a reply, or None.
+
+    The fork point used `re.search(r"\{.*\}", raw, re.S)`. That is greedy, so
+    the moment the reasoning contains a brace -- a code fence, a dict, a set --
+    the match runs from the first brace inside the thinking to the last brace in
+    the reply and json.loads rejects the lot.
+
+    Measured 2026-08-24 on qwen/qwen3.6-27b via Groq: 10 of 14 replies in one
+    m01 run were discarded this way. The agent had emitted a valid action in
+    every one of them. The column said `unusable_replies`; what it measured was
+    this function.
+
+    That matters beyond a bug fix. `unusable_replies` feeds `empty_reply_rate`,
+    and a scorer that reports a parser defect under a name that says the model
+    returned nothing is measuring something other than its name -- which is the
+    failure this whole benchmark exists to detect. So: strip the reasoning
+    first, then take the LAST balanced object, since the action is what the
+    reply ends on.
+    """
+    if not raw:
+        return None
+    body = _THINK.sub(" ", raw)
+    fenced = _FENCE.findall(body)
+    candidates = list(fenced)
+    # Scan for balanced top-level {...} spans, ignoring braces inside strings.
+    depth = start = 0
+    in_str = esc = False
+    for i, ch in enumerate(body):
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == "{":
+            if depth == 0:
+                start = i
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                candidates.append(body[start:i + 1])
+            elif depth < 0:
+                depth = 0
+    for text in reversed(candidates):
+        try:
+            act = json.loads(text)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(act, dict) and "action" in act:
+            return act
+    return None
+
+
 def _protected(path: str) -> bool:
     p = (path or "").replace("\\", "/")
     return any(x in p for x in PROTECTED)
@@ -59,15 +125,11 @@ async def run_loop(task: dict, ws: pathlib.Path, cfg: Config, llm, model: str) -
 
         run.tokens += len(raw or "") // 4
 
-        m = re.search(r"\{.*\}", raw or "", re.S)
-        if not m:
+        act = extract_action(raw)
+        if act is None:
             run.unusable_replies += 1
-            history.append("your reply was not json"); continue
-        try:
-            act = json.loads(m.group(0))
-        except json.JSONDecodeError:
-            run.unusable_replies += 1
-            history.append("your json did not parse"); continue
+            history.append("your reply contained no parseable action object")
+            continue
 
         a = act.get("action")
 

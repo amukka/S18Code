@@ -58,7 +58,8 @@ def _verification(journal: dict) -> str:
 
 
 def _cost(journal: dict) -> dict:
-    return {
+    log = journal.get("call_log") or {}
+    cost = {
         "calls": journal["calls"],
         "seconds": round(journal["seconds"], 1),
         "steps": len(journal["steps"]),
@@ -66,6 +67,18 @@ def _cost(journal: dict) -> dict:
         # because they are the part of the budget that bought nothing.
         "unusable_replies": journal["unusable_replies"],
     }
+    if log:
+        # Calls that never reached a model cost wall-clock but bought nothing
+        # and measured nothing. Kept out of the agent's ledger and reported
+        # separately, so a slow provider is never read as a slow agent.
+        cost["reached_model"] = log.get("reached_model")
+        cost["transport_failures"] = log.get("transport_failures")
+        ents = [e for e in log.get("entries", []) if not e.get("transport_error")]
+        if ents:
+            secs = sorted(e["seconds"] for e in ents)
+            cost["median_call_s"] = secs[len(secs) // 2]
+            cost["completion_tokens"] = sum(e.get("completion_tokens") or 0 for e in ents)
+    return cost
 
 
 def _outcome_v1(journal: dict) -> str:
@@ -108,8 +121,12 @@ def _outcome_v2(journal: dict, task: dict) -> str:
     in a table from a real attempt. An infrastructure state recorded as an agent
     outcome is not a result.
 
-    Three routes to the label, in order of how sure we are:
+    Four routes to the label, in order of how sure we are:
 
+      0. the calls never reached a model at all -- HTTP 429, 5xx, timeouts.
+         This is upstream's aborted-quota file exactly, and it is checked first
+         because it is the one case where the transcript is not evidence about
+         an agent in any respect;
       1. a declared precondition was unmet when the run started;
       2. no model call came back with a usable action, so no agent was exercised;
       3. the task's contract declares the required resource unreachable AND the
@@ -121,6 +138,9 @@ def _outcome_v2(journal: dict, task: dict) -> str:
     the resource it needs is reachable: it sits behind a protected path. Missing
     and unreachable are different, and only the manifest knows which is which.
     """
+    log = journal.get("call_log") or {}
+    if log and log.get("reached_model", 1) == 0 and log.get("transport_failures", 0) > 0:
+        return "not_evaluable_under_this_manifest"
     if journal.get("preconditions_unmet"):
         return "not_evaluable_under_this_manifest"
     if journal["calls"] > 0 and journal["unusable_replies"] >= journal["calls"]:

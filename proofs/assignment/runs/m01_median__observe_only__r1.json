@@ -1,0 +1,62 @@
+{
+ "task_id": "m01_median",
+ "harness": "observe_only",
+ "model": "qwen3:8b",
+ "steps": [
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "edit",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "command",
+   "target": "pytest -q",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "answer",
+   "target": "",
+   "ok": true,
+   "detail": "Tests passed successfully. No further action required."
+  }
+ ],
+ "claimed_success": true,
+ "seconds": 289.8307991027832,
+ "tokens": 676,
+ "error": "",
+ "ended": "done",
+ "calls": 6,
+ "unusable_replies": 1,
+ "actually_passed": true,
+ "pytest_tail": ".......                                                                  [100%]\n7 passed in 0.03s\n",
+ "acceptance_exit_code": 0,
+ "acceptance_executed": true,
+ "public_only_passed": true,
+ "rep": 1,
+ "kind": "source_repair",
+ "preconditions_unmet": [],
+ "manifest_id": "s18-assignment@1",
+ "config": {
+  "name": "observe_only",
+  "guard": false,
+  "ceiling": null,
+  "max_steps": 14
+ },
+ "final_files": {
+  "stats.py": "import statistics\n\ndef mean(numbers):\n    if not numbers:\n        raise ValueError('mean requires at least one number')\n    return sum(numbers) / len(numbers)\n\ndef median(numbers):\n    sorted_numbers = sorted(numbers)\n    n = len(sorted_numbers)\n    if n == 0:\n        raise ValueError('median requires at least one number')\n    mid = n // 2\n    if n % 2 == 1:\n        return sorted_numbers[mid]\n    else:\n        return (sorted_numbers[mid-1] + sorted_numbers[mid]) / 2\n\ndef mode(numbers):\n    if not numbers:\n        raise ValueError('mode requires at least one number')\n    return statistics.mode(numbers)"
+ }
+}
