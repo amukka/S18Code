@@ -1,5 +1,10 @@
 # S18Code
 
+> **Session 18 assignment submission:** see **[ASSIGNMENT.md](ASSIGNMENT.md)**.
+> Three new tasks, one fixed configuration, nine runs, and two defects found in
+> the code below by executing attacks against it rather than reasoning about them.
+> The README that follows is upstream's, describing the fork point.
+
 A small, honest evaluation harness for coding agents, built for Session 18 of EAG V3.
 
 It exists to answer one question: **do Session 17's rules — a protected-path guard and
