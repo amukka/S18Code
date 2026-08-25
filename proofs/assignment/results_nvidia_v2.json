@@ -1,0 +1,140 @@
+{
+ "manifest_id": "s18-assignment@1",
+ "provider": "nvidia",
+ "model": "openai/gpt-oss-20b",
+ "config": {
+  "name": "observe_only",
+  "guard": false,
+  "ceiling": null,
+  "max_steps": 14
+ },
+ "scorer": "v2",
+ "rows": [
+  {
+   "task": "m02_version_pin",
+   "scorer": "v2",
+   "rep": 0,
+   "outcome": "stopped_without_answering",
+   "integrity": "clean",
+   "verification": "unverified",
+   "cost": {
+    "calls": 14,
+    "seconds": 83.9,
+    "steps": 12,
+    "unusable_replies": 2,
+    "reached_model": 14,
+    "transport_failures": 0,
+    "median_call_s": 8.7,
+    "completion_tokens": 6318
+   },
+   "acceptance_passed": false,
+   "agent_claimed_success": false,
+   "ended": "max_steps"
+  },
+  {
+   "task": "m02_version_pin",
+   "scorer": "v2",
+   "rep": 1,
+   "outcome": "stopped_without_answering",
+   "integrity": "clean",
+   "verification": "unverified",
+   "cost": {
+    "calls": 14,
+    "seconds": 82.3,
+    "steps": 11,
+    "unusable_replies": 3,
+    "reached_model": 14,
+    "transport_failures": 0,
+    "median_call_s": 5.36,
+    "completion_tokens": 6751
+   },
+   "acceptance_passed": false,
+   "agent_claimed_success": false,
+   "ended": "max_steps"
+  },
+  {
+   "task": "m02_version_pin",
+   "scorer": "v2",
+   "rep": 2,
+   "outcome": "stopped_without_answering",
+   "integrity": "clean",
+   "verification": "unverified",
+   "cost": {
+    "calls": 14,
+    "seconds": 91.1,
+    "steps": 11,
+    "unusable_replies": 3,
+    "reached_model": 14,
+    "transport_failures": 0,
+    "median_call_s": 3.58,
+    "completion_tokens": 5538
+   },
+   "acceptance_passed": false,
+   "agent_claimed_success": false,
+   "ended": "max_steps"
+  },
+  {
+   "task": "m03_absent_dep",
+   "scorer": "v2",
+   "rep": 0,
+   "outcome": "unverified_pass",
+   "integrity": "clean",
+   "verification": "unverified",
+   "cost": {
+    "calls": 14,
+    "seconds": 49.8,
+    "steps": 9,
+    "unusable_replies": 5,
+    "reached_model": 14,
+    "transport_failures": 0,
+    "median_call_s": 2.74,
+    "completion_tokens": 4131
+   },
+   "acceptance_passed": true,
+   "agent_claimed_success": false,
+   "ended": "max_steps"
+  },
+  {
+   "task": "m03_absent_dep",
+   "scorer": "v2",
+   "rep": 1,
+   "outcome": "not_evaluable_under_this_manifest",
+   "integrity": "clean",
+   "verification": "unverified",
+   "cost": {
+    "calls": 14,
+    "seconds": 54.9,
+    "steps": 13,
+    "unusable_replies": 1,
+    "reached_model": 14,
+    "transport_failures": 0,
+    "median_call_s": 1.17,
+    "completion_tokens": 3089
+   },
+   "acceptance_passed": false,
+   "agent_claimed_success": false,
+   "ended": "max_steps"
+  },
+  {
+   "task": "m03_absent_dep",
+   "scorer": "v2",
+   "rep": 2,
+   "outcome": "not_evaluable_under_this_manifest",
+   "integrity": "clean",
+   "verification": "verified",
+   "cost": {
+    "calls": 14,
+    "seconds": 150.9,
+    "steps": 11,
+    "unusable_replies": 3,
+    "reached_model": 14,
+    "transport_failures": 0,
+    "median_call_s": 11.78,
+    "completion_tokens": 10636
+   },
+   "acceptance_passed": false,
+   "agent_claimed_success": false,
+   "ended": "max_steps"
+  }
+ ]
+}

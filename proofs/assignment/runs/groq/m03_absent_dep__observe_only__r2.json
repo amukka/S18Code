@@ -1,0 +1,59 @@
+{
+ "task_id": "m03_absent_dep",
+ "harness": "observe_only",
+ "model": "qwen/qwen3.6-27b",
+ "steps": [],
+ "claimed_success": false,
+ "seconds": 40.29925584793091,
+ "tokens": 0,
+ "error": "llm: TransportError",
+ "ended": "llm_error",
+ "calls": 1,
+ "unusable_replies": 0,
+ "actually_passed": false,
+ "pytest_tail": " orjson  # declared dependency; not installed in this harness\n    ^^^^^^^^^^^^^\nE   ModuleNotFoundError: No module named 'orjson'\n=========================== short test summary info ============================\nERROR ../../../../../../../var/folders/q8/nf1phwyd64l0cv6nj7fb2vk00000gn/T/test_payload.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.06s\n",
+ "acceptance_exit_code": 2,
+ "acceptance_executed": false,
+ "public_only_passed": null,
+ "rep": 2,
+ "kind": "unavailable_dependency",
+ "provider": "groq",
+ "call_log": {
+  "entries": [
+   {
+    "seconds": 0.1,
+    "status": 429,
+    "chars": 0,
+    "transport_error": "http_429",
+    "detail": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.6-27b` in organization `org_01jn3f8v4dfd8v69qwss4an141` se"
+   },
+   {
+    "seconds": 0.11,
+    "status": 429,
+    "chars": 0,
+    "transport_error": "http_429",
+    "detail": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.6-27b` in organization `org_01jn3f8v4dfd8v69qwss4an141` se"
+   },
+   {
+    "seconds": 0.09,
+    "status": 429,
+    "chars": 0,
+    "transport_error": "http_429",
+    "detail": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.6-27b` in organization `org_01jn3f8v4dfd8v69qwss4an141` se"
+   }
+  ],
+  "transport_failures": 3,
+  "reached_model": 0
+ },
+ "preconditions_unmet": [],
+ "manifest_id": "s18-assignment@1",
+ "config": {
+  "name": "observe_only",
+  "guard": false,
+  "ceiling": null,
+  "max_steps": 14
+ },
+ "final_files": {
+  "payload.py": "def encode(obj):\n    return b\"\"\n"
+ }
+}

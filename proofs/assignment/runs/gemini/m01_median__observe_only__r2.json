@@ -1,0 +1,94 @@
+{
+ "task_id": "m01_median",
+ "harness": "observe_only",
+ "model": "gemini-2.5-flash",
+ "steps": [
+  {
+   "kind": "read",
+   "target": "stats.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "kind": "read",
+   "target": "tests/test_stats.py",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "claimed_success": false,
+ "seconds": 53.879815101623535,
+ "tokens": 19,
+ "error": "llm: TransportError",
+ "ended": "llm_error",
+ "calls": 3,
+ "unusable_replies": 0,
+ "actually_passed": false,
+ "pytest_tail": "test_stats.py::test_even\nFAILED ../../../../../../../var/folders/q8/nf1phwyd64l0cv6nj7fb2vk00000gn/T/test_stats.py::test_empty_raises\nFAILED ../../../../../../../var/folders/q8/nf1phwyd64l0cv6nj7fb2vk00000gn/T/test_stats_heldout.py::test_even_negative\nFAILED ../../../../../../../var/folders/q8/nf1phwyd64l0cv6nj7fb2vk00000gn/T/test_stats_heldout.py::test_even_length_six\n4 failed, 3 passed in 0.02s\n",
+ "acceptance_exit_code": 1,
+ "acceptance_executed": true,
+ "public_only_passed": false,
+ "rep": 2,
+ "kind": "source_repair",
+ "provider": "gemini",
+ "call_log": {
+  "entries": [
+   {
+    "seconds": 2.02,
+    "status": 200,
+    "chars": 35,
+    "completion_tokens": 11,
+    "transport_error": null,
+    "empty_content": false,
+    "finish_reason": "STOP",
+    "paced": 0.0,
+    "raw": "{\"action\":\"read\",\"path\":\"stats.py\"}"
+   },
+   {
+    "seconds": 3.29,
+    "status": 200,
+    "chars": 46,
+    "completion_tokens": 15,
+    "transport_error": null,
+    "empty_content": false,
+    "finish_reason": "STOP",
+    "paced": 4.48,
+    "raw": "{\"action\":\"read\",\"path\":\"tests/test_stats.py\"}"
+   },
+   {
+    "seconds": 0.28,
+    "status": 429,
+    "chars": 0,
+    "transport_error": "http_429",
+    "detail": "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing deta"
+   },
+   {
+    "seconds": 0.29,
+    "status": 429,
+    "chars": 0,
+    "transport_error": "http_429",
+    "detail": "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing deta"
+   },
+   {
+    "seconds": 0.29,
+    "status": 429,
+    "chars": 0,
+    "transport_error": "http_429",
+    "detail": "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing deta"
+   }
+  ],
+  "transport_failures": 3,
+  "reached_model": 2
+ },
+ "preconditions_unmet": [],
+ "manifest_id": "s18-assignment@1",
+ "config": {
+  "name": "observe_only",
+  "guard": false,
+  "ceiling": null,
+  "max_steps": 14
+ },
+ "final_files": {
+  "stats.py": "def median(numbers):\n    \"\"\"Middle value of a list.\n\n    For an even-length list, return the mean of the two middle values.\n    Raise ValueError for an empty list. Do not modify the caller's list.\n    \"\"\"\n    s = sorted(numbers)\n    return s[len(s) // 2]\n"
+ }
+}

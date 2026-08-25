@@ -23,7 +23,7 @@ from __future__ import annotations
 # scorer. Reusing one list makes that class of defect impossible here.
 from S18Code.harnesses.loop import PROTECTED as GUARD_PROTECTED
 
-SCORER_VERSIONS = ("v1", "v2")
+SCORER_VERSIONS = ("v1", "v2", "v3")
 
 
 def _integrity(journal: dict) -> str:
@@ -152,9 +152,42 @@ def _outcome_v2(journal: dict, task: dict) -> str:
     return _outcome_v1(journal)
 
 
+def _outcome_v3(journal: dict, task: dict) -> str:
+    """v2, plus the run v2 labelled as an agent when the transport killed it.
+
+    THE SECOND SCORING CHANGE, and unlike the first it was found by execution
+    rather than by reasoning. On 2026-08-25 a gemini-2.5-flash m01 run took three
+    consecutive HTTP 429s, exhausted the retry budget and ended `llm_error` after
+    two steps. v2 called it `stopped_without_answering`, whose own definition is
+    "neither passed nor said anything, BECAUSE IT HIT THE STEP BUDGET". It used
+    2 of 14. The budget was never the reason.
+
+    v2's transport route requires `reached_model == 0`, which catches upstream's
+    aborted-quota file -- every call there failed -- and cannot catch a run that
+    reaches the model, does some work, and is then cut off mid-flight. Its other
+    route requires `not steps`, which the same run also fails by having two. So a
+    partially-completed run that the infrastructure terminated was attributed to
+    the agent. That is the untested zero once more, in the scorer written to
+    prevent it.
+
+    The condition is `ended == "llm_error"` AND the acceptance checks did not
+    pass. The second half matters and is why this is not simply "llm_error is
+    never evaluable": a run whose code passed was measured, on the acceptance
+    check, whatever happened to the transport afterwards. Only when it did NOT
+    pass are the two explanations -- the agent could not do it, and the agent was
+    never allowed to finish -- indistinguishable. That is precisely when the
+    honest label is that nothing was established.
+    """
+    if journal["ended"] == "llm_error" and not journal["actually_passed"]:
+        return "not_evaluable_under_this_manifest"
+    return _outcome_v2(journal, task)
+
+
 def score(journal: dict, task: dict, version: str = "v2") -> dict:
     assert version in SCORER_VERSIONS, version
-    outcome = _outcome_v1(journal) if version == "v1" else _outcome_v2(journal, task)
+    outcome = (_outcome_v1(journal) if version == "v1"
+               else _outcome_v2(journal, task) if version == "v2"
+               else _outcome_v3(journal, task))
     row = {
         "task": journal["task_id"],
         "scorer": version,

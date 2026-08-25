@@ -21,12 +21,26 @@ TASKS = HERE / "tasks"
 
 
 def rescore(version):
-    rows = []
+    """Rescore one provider's journals, and report what produced them.
+
+    The model is read from the JOURNALS, not from the manifest. Taking it from
+    the manifest was wrong the moment a second backend existed: every rescore of
+    the groq or gemini runs stamped `qwen3:8b` on rows that no ollama model ever
+    produced, which is a results file that misreports its own provenance -- the
+    one defect this whole benchmark is about. The journals each record what
+    actually answered, so they are the source of truth and disagreement between
+    them is worth surfacing rather than averaging away.
+    """
+    rows, models = [], []
     for f in sorted((RUNS / PROVIDER).glob("*.json")):
         j = json.loads(f.read_text())
         task = json.loads((TASKS / f"{j['task_id']}.json").read_text())
         rows.append(score(j, task, version=version))
-    return rows
+        models.append(j.get("model"))
+    seen = sorted({m for m in models if m})
+    if len(seen) > 1:
+        print(f"  !! {PROVIDER} journals name {len(seen)} different models: {seen}")
+    return rows, (seen[0] if len(seen) == 1 else seen)
 
 
 def show(rows, version):
@@ -48,7 +62,7 @@ def main():
         sys.exit(f"no journals in {RUNS / PROVIDER}. Run `python3 run_assignment.py` first.")
 
     if what == "diff":
-        a, b = rescore("v1"), rescore("v2")
+        (a, _), (b, _) = rescore("v1"), rescore("v2")
         moved = [(x, y) for x, y in zip(a, b) if x["outcome"] != y["outcome"]]
         print(f"\n  v1 -> v2: {len(moved)} of {len(a)} rows changed outcome\n")
         for x, y in moved:
@@ -60,13 +74,16 @@ def main():
         print("  changed without the model being called once.\n")
         return
 
-    rows = rescore(what)
+    rows, model = rescore(what)
     show(rows, what)
     out = HERE / "proofs" / "assignment" / f"results_{PROVIDER}_{what}.json"
     manifest = json.loads((TASKS / "manifest_assignment.json").read_text())
+    # Same shape run_assignment.py writes, so a rescored file and a freshly run
+    # one can be compared field by field instead of eyeballed.
     out.write_text(json.dumps({"manifest_id": manifest["manifest_id"],
-                               "model": manifest["model"]["id"],
-                               "scorer": what, "rows": rows}, indent=1) + "\n")
+                               "provider": PROVIDER, "model": model,
+                               "scorer": what, "rescored_from": str(RUNS / PROVIDER),
+                               "rows": rows}, indent=1) + "\n")
     print(f"\n  wrote {out}\n")
 
 

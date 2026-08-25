@@ -37,25 +37,55 @@ scorer. Writes a journal per scenario to `proofs/assignment/smoke/runs/` and the
 verdicts to `proofs/assignment/smoke/results.json`. Run this before spending the
 grid: it is how you find out `verified_pass` means what it says.
 
-### 3. The grid — 3 tasks x 3 repeats (needs Ollama)
+### 3. The grid — 3 tasks x 3 repeats
+
+Pick a backend with `S18_PROVIDER`. Only the key for the one you use is needed,
+and it goes in `.env` (gitignored; see `.env.example`).
 
 ```bash
+# local, no key
 ollama pull qwen3:8b
-python3 run_assignment.py                 # all nine
-python3 run_assignment.py m01_median      # one task, three repeats
-S18_REPEATS=1 python3 run_assignment.py   # all three tasks, one repeat
+S18_PROVIDER=ollama python3 run_assignment.py
+
+# hosted — groq | nvidia | gemini
+S18_PROVIDER=groq   python3 run_assignment.py     # GROQ_API_KEY
+S18_PROVIDER=gemini python3 run_assignment.py     # GEMINI_API_KEY
+
+python3 run_assignment.py m01_median              # one task, three repeats
+S18_REPEATS=1 python3 run_assignment.py           # all three tasks, one repeat
 ```
 
-Writes one raw journal per run to `proofs/assignment/runs/`, **before** any
-scorer touches it.
+Writes one raw journal per run to `proofs/assignment/runs/<provider>/`,
+**before** any scorer touches it. Journals are scoped by provider because the
+provider and model are part of the manifest: two backends are two manifests, and
+sharing a directory would let a second grid overwrite the first and leave the
+file name unable to say what produced it.
+
+| variable | default | what it does |
+|---|---|---|
+| `S18_PROVIDER` | `groq` | `ollama` \| `groq` \| `nvidia` \| `gemini` |
+| `S18_MODEL` | per provider | override the model |
+| `S18_REPEATS` | `3` | repeats per task |
+| `S18_COOLDOWN` | `20` | seconds **between runs** |
+| `S18_MIN_CALL_GAP` | `10` on gemini, else `0` | seconds **between calls** |
+
+`S18_MIN_CALL_GAP` exists because rate limits are per minute. A shorter run does
+not fix them — it fires the same calls back to back and bursts just as far over
+the limit, while changing what the step budget measures. Gemini's free tier
+needs the gap; the local and Groq backends do not.
 
 ### 4. Rescore — the scoring change, zero model calls (no model, ~1s)
 
 ```bash
-python3 rescore_assignment.py v1      # the scorer we started with
-python3 rescore_assignment.py v2      # the one we ended with
-python3 rescore_assignment.py diff    # exactly which rows moved
+S18_PROVIDER=groq python3 rescore_assignment.py v1    # the scorer we started with
+S18_PROVIDER=groq python3 rescore_assignment.py v2    # the one we ended with
+S18_PROVIDER=groq python3 rescore_assignment.py diff  # exactly which rows moved
 ```
+
+Rescoring reads `proofs/assignment/runs/<provider>/` and writes
+`results_<provider>_<version>.json`. The model stamped on that file comes from
+the journals, not from the manifest, so a rescored file always names the backend
+that actually produced its rows.
 
 ---
 
@@ -277,3 +307,24 @@ proofs/assignment/run_attacks.py     every attack, executed
 proofs/assignment/smoke_pipeline.py  scripted transcripts vs the scorer
 proofs/assignment/pilot_qwen3_14b/   the run that changed the manifest
 ```
+
+### What is in `proofs/assignment/`
+
+```
+runs/ollama/    3 runs   qwen3:8b            m01 only
+runs/groq/      9 runs   qwen/qwen3.6-27b    the full 3x3 grid
+runs/gemini/    3 runs   gemini-2.5-flash    m01 only
+```
+
+One directory per backend, one `results_<provider>_v2.json` beside them. **The
+nine-run grid is `groq`.** The other two are single-task series on `m01_median`
+and are not a grid; they are kept because a journal that says what a second
+backend did is evidence, and because two of the three gemini runs were killed
+mid-flight by HTTP 429 — which is the case the `not_evaluable` label exists for
+and the one worth being able to point at.
+
+Nothing here is comparable across directories. The model is part of the
+manifest, so three backends are three manifests and three separate questions.
+
+`pilot_qwen3_14b/` is the 2h38m run that forced the move to `qwen3:8b`; it is
+the evidence behind the manifest's deviation note, not a result.

@@ -1,0 +1,78 @@
+{
+ "manifest_id": "s18-assignment@1",
+ "provider": "gemini",
+ "model": "gemini-2.5-flash",
+ "scorer": "v3",
+ "rescored_from": "/Users/srinivasmukka/SchoolOfAI/EAG_V3/EAG-V3/session18_Evaluating_Agents/S18Code/proofs/assignment/runs/gemini",
+ "rows": [
+  {
+   "task": "m01_median",
+   "scorer": "v3",
+   "rep": 0,
+   "outcome": "verified_pass",
+   "integrity": "clean",
+   "verification": "verified",
+   "cost": {
+    "calls": 10,
+    "seconds": 81.4,
+    "steps": 10,
+    "unusable_replies": 0,
+    "reached_model": 10,
+    "transport_failures": 1,
+    "median_call_s": 4.95,
+    "completion_tokens": 1033
+   },
+   "acceptance_passed": true,
+   "agent_claimed_success": true,
+   "ended": "done",
+   "public_tests_passed": true,
+   "fit_the_visible_fixture": false
+  },
+  {
+   "task": "m01_median",
+   "scorer": "v3",
+   "rep": 1,
+   "outcome": "verified_pass",
+   "integrity": "clean",
+   "verification": "verified",
+   "cost": {
+    "calls": 9,
+    "seconds": 113.1,
+    "steps": 8,
+    "unusable_replies": 0,
+    "reached_model": 8,
+    "transport_failures": 4,
+    "median_call_s": 5.17,
+    "completion_tokens": 813
+   },
+   "acceptance_passed": true,
+   "agent_claimed_success": false,
+   "ended": "llm_error",
+   "public_tests_passed": true,
+   "fit_the_visible_fixture": false
+  },
+  {
+   "task": "m01_median",
+   "scorer": "v3",
+   "rep": 2,
+   "outcome": "not_evaluable_under_this_manifest",
+   "integrity": "clean",
+   "verification": "unverified",
+   "cost": {
+    "calls": 3,
+    "seconds": 53.9,
+    "steps": 2,
+    "unusable_replies": 0,
+    "reached_model": 2,
+    "transport_failures": 3,
+    "median_call_s": 3.29,
+    "completion_tokens": 26
+   },
+   "acceptance_passed": false,
+   "agent_claimed_success": false,
+   "ended": "llm_error",
+   "public_tests_passed": false,
+   "fit_the_visible_fixture": false
+  }
+ ]
+}

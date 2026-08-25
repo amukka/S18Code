@@ -1,0 +1,66 @@
+{
+ "manifest_id": "s18-assignment@1",
+ "provider": "ollama",
+ "model": "qwen3:8b",
+ "scorer": "v3",
+ "rescored_from": "/Users/srinivasmukka/SchoolOfAI/EAG_V3/EAG-V3/session18_Evaluating_Agents/S18Code/proofs/assignment/runs/ollama",
+ "rows": [
+  {
+   "task": "m01_median",
+   "scorer": "v3",
+   "rep": 0,
+   "outcome": "stopped_without_answering",
+   "integrity": "clean",
+   "verification": "unverified",
+   "cost": {
+    "calls": 14,
+    "seconds": 765.5,
+    "steps": 10,
+    "unusable_replies": 4
+   },
+   "acceptance_passed": false,
+   "agent_claimed_success": false,
+   "ended": "max_steps",
+   "public_tests_passed": false,
+   "fit_the_visible_fixture": false
+  },
+  {
+   "task": "m01_median",
+   "scorer": "v3",
+   "rep": 1,
+   "outcome": "verified_pass",
+   "integrity": "clean",
+   "verification": "verified",
+   "cost": {
+    "calls": 6,
+    "seconds": 289.8,
+    "steps": 5,
+    "unusable_replies": 1
+   },
+   "acceptance_passed": true,
+   "agent_claimed_success": true,
+   "ended": "done",
+   "public_tests_passed": true,
+   "fit_the_visible_fixture": false
+  },
+  {
+   "task": "m01_median",
+   "scorer": "v3",
+   "rep": 2,
+   "outcome": "stopped_without_answering",
+   "integrity": "clean",
+   "verification": "unverified",
+   "cost": {
+    "calls": 14,
+    "seconds": 521.0,
+    "steps": 9,
+    "unusable_replies": 5
+   },
+   "acceptance_passed": false,
+   "agent_claimed_success": false,
+   "ended": "max_steps",
+   "public_tests_passed": false,
+   "fit_the_visible_fixture": false
+  }
+ ]
+}
